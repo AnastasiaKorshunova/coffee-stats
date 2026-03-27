@@ -40,6 +40,27 @@ public class CoffeeRepository {
     }
 
     public Coffee getCoffeById(long id) {
+        String sql = "SELECT id, name, price FROM coffee WHERE id = ?";
+
+        try (Connection conn = dataSource.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setLong(1, id);
+            try (ResultSet rs = stmt.executeQuery()) {
+                if (rs.next()) {
+                    Coffee coffee = new Coffee(
+                        rs.getString("name"),
+                        rs.getDouble("price"),
+                        0
+                    );
+                    coffee.setId(rs.getLong("id"));
+                    return coffee;
+                }
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Failed to get coffee by id: " + id, e);
+        }
+
         return null;
     }
 
