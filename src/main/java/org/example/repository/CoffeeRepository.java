@@ -97,6 +97,34 @@ public class CoffeeRepository {
     }
 
     public CoffeeStats getLeastPopularCoffee() {
+        String sql = "SELECT c.id, c.name, c.price, COUNT(oi.coffee_id) AS order_count " +
+                     "FROM coffee c " +
+                     "JOIN order_items oi ON c.id = oi.coffee_id " +
+                     "GROUP BY c.id, c.name, c.price " +
+                     "ORDER BY order_count ASC " +
+                     "LIMIT 1";
+
+        try (Connection conn = dataSource.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql);
+             ResultSet rs = stmt.executeQuery()) {
+
+            if (rs.next()) {
+                Coffee coffee = new Coffee(
+                    rs.getString("name"),
+                    rs.getDouble("price"),
+                    0
+                );
+                coffee.setId(rs.getLong("id"));
+
+                CoffeeStats stats = new CoffeeStats();
+                stats.setCoffee(coffee);
+                stats.setTotalOrders(rs.getLong("order_count"));
+                return stats;
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Failed to get least popular coffee", e);
+        }
+
         return null;
     }
 
