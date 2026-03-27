@@ -1,5 +1,7 @@
 package org.example.repository;
 
+import org.postgresql.ds.PGSimpleDataSource;
+
 import javax.sql.DataSource;
 import java.io.IOException;
 import java.io.InputStream;
@@ -25,6 +27,10 @@ public class DataSourceProvider {
 
     // Task 1 - Returns a DataSource connected to the database defined in db.properties
     public DataSource getDataSource() {
-
+        PGSimpleDataSource dataSource = new PGSimpleDataSource();
+        dataSource.setURL(dbProperties.getProperty("db.url"));
+        dataSource.setUser(dbProperties.getProperty("db.username"));
+        dataSource.setPassword(dbProperties.getProperty("db.password"));
+        return dataSource;
     }
 }
