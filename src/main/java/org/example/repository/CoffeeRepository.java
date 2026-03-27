@@ -4,6 +4,11 @@ import org.example.dto.CoffeeStats;
 import org.example.entity.Coffee;
 
 import javax.sql.DataSource;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.List;
 
 public class CoffeeRepository {
@@ -11,7 +16,27 @@ public class CoffeeRepository {
     private DataSource dataSource = DataSourceProvider.Instance.getDataSource();
 
     public List<Coffee> getAllCoffees() {
-        return null;
+        List<Coffee> coffees = new ArrayList<>();
+        String sql = "SELECT id, name, price FROM coffee";
+
+        try (Connection conn = dataSource.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql);
+             ResultSet rs = stmt.executeQuery()) {
+
+            while (rs.next()) {
+                Coffee coffee = new Coffee(
+                    rs.getString("name"),
+                    rs.getDouble("price"),
+                    0
+                );
+                coffee.setId(rs.getLong("id"));
+                coffees.add(coffee);
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Failed to get all coffees", e);
+        }
+
+        return coffees;
     }
 
     public Coffee getCoffeById(long id) {
