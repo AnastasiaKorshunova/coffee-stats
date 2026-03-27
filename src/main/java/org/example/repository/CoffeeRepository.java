@@ -130,6 +130,34 @@ public class CoffeeRepository {
 
     //Optionally implement this method to return the coffee that generated the most revenue
     public CoffeeStats getMostRevenueGeneratingCoffee() {
+        String sql = "SELECT c.id, c.name, c.price, SUM(c.price) AS total_revenue " +
+                     "FROM coffee c " +
+                     "JOIN order_items oi ON c.id = oi.coffee_id " +
+                     "GROUP BY c.id, c.name, c.price " +
+                     "ORDER BY total_revenue DESC " +
+                     "LIMIT 1";
+
+        try (Connection conn = dataSource.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql);
+             ResultSet rs = stmt.executeQuery()) {
+
+            if (rs.next()) {
+                Coffee coffee = new Coffee(
+                    rs.getString("name"),
+                    rs.getDouble("price"),
+                    0
+                );
+                coffee.setId(rs.getLong("id"));
+
+                CoffeeStats stats = new CoffeeStats();
+                stats.setCoffee(coffee);
+                stats.setRevenue(rs.getDouble("total_revenue"));
+                return stats;
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Failed to get most revenue generating coffee", e);
+        }
+
         return null;
     }
 }
