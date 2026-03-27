@@ -75,8 +75,31 @@ public class UserRepository {
     }
 
 
-    public List<User> getUsersByOrderedCoffee(Long id) {
-        return null;
+    public List<User> getUsersByOrderedCoffee(Long coffeeId) {
+        List<User> users = new ArrayList<>();
+        String sql = "SELECT DISTINCT u.id, u.name " +
+                     "FROM users u " +
+                     "JOIN orders o ON u.id = o.user_id " +
+                     "JOIN order_items oi ON o.id = oi.order_id " +
+                     "WHERE oi.coffee_id = ?";
+
+        try (Connection conn = dataSource.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setLong(1, coffeeId);
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    User user = new User();
+                    user.setId(rs.getLong("id"));
+                    user.setName(rs.getString("name"));
+                    users.add(user);
+                }
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Failed to get users by ordered coffee: " + coffeeId, e);
+        }
+
+        return users;
     }
 
     public User getUserByUserName(String name) {
