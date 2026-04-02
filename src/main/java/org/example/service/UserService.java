@@ -1,6 +1,7 @@
 package org.example.service;
 
 import org.example.entity.Coffee;
+import org.example.entity.Order;
 import org.example.entity.User;
 import org.example.repository.UserRepository;
 
@@ -38,6 +39,18 @@ public class UserService {
 
     //Optional: Get the user who ordered the most of a specific coffee
     public User getUserWhoOrderedMost(Coffee coffee) {
-        return null;
+        if (coffee == null) {
+            return null;
+        }
+
+        List<Order> ordersByCoffee = OrderService.Instance.getOrdersByCoffee(coffee);
+        if (ordersByCoffee.isEmpty()) {
+            return null;
+        }
+
+        return getAllUsers().stream()
+                .max(java.util.Comparator.comparingLong(user ->
+                        ordersByCoffee.stream().filter(order -> order.getUserId().equals(user.getId())).count()))
+                .orElse(null);
     }
 }

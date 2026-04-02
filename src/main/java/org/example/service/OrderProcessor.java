@@ -7,6 +7,7 @@ import org.example.entity.User;
 import java.time.Instant;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Scanner;
 
 public class OrderProcessor {
     public static OrderProcessor Instance = new OrderProcessor();
@@ -28,11 +29,12 @@ public class OrderProcessor {
 
     /** @deprecated Use {@link #doOrder(String, String[])} – kept for compatibility */
     public void doOrder() {
+        Scanner scanner = new Scanner(System.in);
         System.out.println("Enter Your Name");
-        String name = System.console().readLine();
+        String name = scanner.nextLine();
         printMenu();
         System.out.println("Enter Your Choice (ids separated by spaces)");
-        String choice = System.console().readLine();
+        String choice = scanner.nextLine();
 
         createOrder(name, choice);
     }
@@ -40,9 +42,22 @@ public class OrderProcessor {
     private void createOrder(String name, String choice) {
         User userByUserName = userService.getOrCreateUserByUserName(name);
 
-        List<Long> beverageIds = parseIds(choice);
+        List<Long> beverageIds;
+        try {
+            beverageIds = parseIds(choice);
+        } catch (IllegalArgumentException e) {
+            System.out.println(e.getMessage());
+            return;
+        }
 
-        List<Coffee> list = beverageIds.stream().map(coffeService::getCoffeeById).toList();
+        List<Coffee> list = beverageIds.stream()
+                .map(coffeService::getCoffeeById)
+                .filter(java.util.Objects::nonNull)
+                .toList();
+        if (list.isEmpty()) {
+            System.out.println("No valid coffee ids provided.");
+            return;
+        }
 
         Order order = new Order();
         order.setCreatedAt(Instant.now());
@@ -55,8 +70,12 @@ public class OrderProcessor {
     }
 
     private List<Long> parseIds(String choice) {
-        String[] s = choice.split(" ");
-        return Arrays.stream(s).map(Long::parseLong).toList();
+        String[] s = choice.trim().split("\\s+");
+        try {
+            return Arrays.stream(s).map(Long::parseLong).toList();
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException("Invalid coffee id format. Use only numbers.", e);
+        }
     }
 
     public void printMenu() {

@@ -28,7 +28,12 @@ public class StatsProcessor {
                 @Override
                 public void run() {
                     CoffeeStats mostPopularCoffee = CoffeService.Instance.getMostPopularCoffee();
-                    System.out.println("Most popular coffee: " + mostPopularCoffee.getCoffee() + " with " + mostPopularCoffee + " orders");
+                    if (mostPopularCoffee == null) {
+                        System.out.println("No orders yet.");
+                        return;
+                    }
+                    System.out.println("Most popular coffee: " + formatCoffee(mostPopularCoffee.getCoffee()) +
+                            " with " + mostPopularCoffee.getTotalOrders() + " orders");
                 }
             },
             2, new StatCalculator() {
@@ -39,7 +44,13 @@ public class StatsProcessor {
 
                 @Override
                 public void run() {
-                    System.out.println("Least popular coffee: " + CoffeService.Instance.getLeastPopularCoffee());
+                    CoffeeStats leastPopularCoffee = CoffeService.Instance.getLeastPopularCoffee();
+                    if (leastPopularCoffee == null) {
+                        System.out.println("No orders yet.");
+                        return;
+                    }
+                    System.out.println("Least popular coffee: " + formatCoffee(leastPopularCoffee.getCoffee()) +
+                            " with " + leastPopularCoffee.getTotalOrders() + " orders");
                 }
             },
             3, new StatCalculator() {
@@ -50,7 +61,13 @@ public class StatsProcessor {
 
                 @Override
                 public void run() {
-                    System.out.println("Most revenue generating coffee: " + CoffeService.Instance.getMostRevenueGeneratingCoffee());
+                    CoffeeStats mostRevenueCoffee = CoffeService.Instance.getMostRevenueGeneratingCoffee();
+                    if (mostRevenueCoffee == null) {
+                        System.out.println("No orders yet.");
+                        return;
+                    }
+                    System.out.println("Most revenue generating coffee: " + formatCoffee(mostRevenueCoffee.getCoffee()) +
+                            " with revenue $" + mostRevenueCoffee.getRevenue());
                 }
             },
             4, new StatCalculator() {
@@ -62,6 +79,10 @@ public class StatsProcessor {
                 @Override
                 public void run() {
                     CoffeeStats mostPopularCoffee = CoffeService.Instance.getMostPopularCoffee();
+                    if (mostPopularCoffee == null) {
+                        System.out.println("No orders yet.");
+                        return;
+                    }
                     List<User> usersByMostOrderedCoffee = UserService.Instance.getUsersByMostOrderedCoffee(mostPopularCoffee.getCoffee());
                     System.out.println("Users who ordered most popular coffee: " + usersByMostOrderedCoffee);
                 }
@@ -69,12 +90,16 @@ public class StatsProcessor {
             5, new StatCalculator() {
                 @Override
                 String getName() {
-                    return "Total users";
+                    return "Users who ordered least popular coffee";
                 }
 
                 @Override
                 public void run() {
                     CoffeeStats leastPopularCoffee = CoffeService.Instance.getLeastPopularCoffee();
+                    if (leastPopularCoffee == null) {
+                        System.out.println("No orders yet.");
+                        return;
+                    }
                     List<User> usersByMostOrderedCoffee = UserService.Instance.getUsersByMostOrderedCoffee(leastPopularCoffee.getCoffee());
                     System.out.println("Users who ordered least popular coffee: " + usersByMostOrderedCoffee);
                 }
@@ -110,10 +135,21 @@ public class StatsProcessor {
                 @Override
                 public void run() {
                     CoffeeStats leastPopularCoffee = CoffeService.Instance.getLeastPopularCoffee();
-                    System.out.println("User : " + UserService.Instance.getUserWhoOrderedMost(leastPopularCoffee.getCoffee()));
+                    if (leastPopularCoffee == null) {
+                        System.out.println("No orders yet.");
+                        return;
+                    }
+                    User user = UserService.Instance.getUserWhoOrderedMost(leastPopularCoffee.getCoffee());
+                    System.out.println("User who ordered least popular coffee most often: " + user);
                 }
             });
 
+private String formatCoffee(Coffee coffee) {
+    if (coffee == null) {
+        return "N/A";
+    }
+    return coffee.getName() + " ($" + coffee.getPrice() + ")";
+}
 
 public void printStatsMenu() {
     System.out.println("Stats Menu:");

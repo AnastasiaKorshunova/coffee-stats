@@ -3,24 +3,33 @@ package org.example;
 import org.example.service.OrderProcessor;
 import org.example.service.StatsProcessor;
 
+import java.util.Scanner;
+
 //TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
 // click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
 public class Main {
     public static void main(String[] args) {
 
-        System.out.println("Hello at Java Caffe!");
+        System.out.println("Hello at Java Coffee!");
         System.out.println("Available commands:");
         System.out.println("To see the menu write: menu");
-        System.out.println("To do order write: order followed by space and coffee ids separated by space. For example: order 1 2 3 and Your Name");
+        System.out.println("To do order write: order followed by coffee ids and your name. For example: order 1 2 3 Viktor");
         System.out.println("To see stats list write: stats list");
         System.out.println("To see stats by id write: stats followed by space and stat id. For example: stats 1");
         System.out.println("To exit write: exit");
 
 
         boolean isRunning = true;
+        Scanner scanner = new Scanner(System.in);
         while (isRunning) {
 
-            String command = System.console().readLine().trim();
+            if (!scanner.hasNextLine()) {
+                break;
+            }
+            String command = scanner.nextLine().trim();
+            if (command.isBlank()) {
+                continue;
+            }
 
             if (command.equals("menu")) {
                 System.out.println("Showing menu...");
