@@ -43,9 +43,17 @@ public class Main {
                     System.out.println("Invalid order format. Example: order 1 3 5 Viktor");
                 } else {
                     String name = parts[parts.length - 1];
+                    if (name.matches("\\d+")) {
+                        System.out.println("Invalid order format. Last value must be a name, not a number.");
+                        continue;
+                    }
                     String[] idTokens = java.util.Arrays.copyOf(parts, parts.length - 1);
                     System.out.println("Ordering coffee...");
-                    OrderProcessor.Instance.doOrder(name, idTokens);
+                    try {
+                        OrderProcessor.Instance.doOrder(name, idTokens);
+                    } catch (RuntimeException e) {
+                        System.out.println("Failed to create order: " + e.getMessage());
+                    }
                 }
 
             } else if (command.equals("stats list")) {

@@ -6,6 +6,7 @@ import org.example.entity.User;
 
 import java.time.Instant;
 import java.util.Arrays;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Scanner;
 
@@ -48,6 +49,11 @@ public class OrderProcessor {
         } catch (IllegalArgumentException e) {
             System.out.println(e.getMessage());
             return;
+        }
+        int initialCount = beverageIds.size();
+        beverageIds = new java.util.ArrayList<>(new LinkedHashSet<>(beverageIds));
+        if (beverageIds.size() < initialCount) {
+            System.out.println("Duplicate coffee ids in one order are ignored.");
         }
 
         List<Coffee> list = beverageIds.stream()

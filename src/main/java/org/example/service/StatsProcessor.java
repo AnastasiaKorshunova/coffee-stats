@@ -153,7 +153,9 @@ private String formatCoffee(Coffee coffee) {
 
 public void printStatsMenu() {
     System.out.println("Stats Menu:");
-    stats.forEach((k, v) -> System.out.println(k + ". " + v.getName()));
+    stats.entrySet().stream()
+            .sorted(Map.Entry.comparingByKey())
+            .forEach(entry -> System.out.println(entry.getKey() + ". " + entry.getValue().getName()));
 }
 
 public void showStats(int statId) {

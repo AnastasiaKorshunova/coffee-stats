@@ -1,1 +1,4 @@
-*.md
+
+.DS_Store
+.idea/
+target/
